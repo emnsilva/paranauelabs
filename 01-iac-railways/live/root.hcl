@@ -1,8 +1,12 @@
 # 01-iac-railways/live/root.hcl
 
-# Descobre em qual pasta estamos (aws, azure, gcp ou oci)
 locals {
   cloud = basename(get_terragrunt_dir())
+  env   = get_env("ENVIRONMENT")
+  tool  = get_env("TG_TOOL", "terraform")
+  
+  # Caminho base do state no bucket (comum a todos)
+  state_key = "${path_relative_to_include()}/${local.env}/${local.tool}/terraform.tfstate"
 }
 
 remote_state {
@@ -14,21 +18,29 @@ remote_state {
     if_exists = "overwrite_terragrunt"
   }
 
-  config = {
-    # Configurações específicas por cloud
-    bucket = "paranauelabs-terragrunt-state"
-    key    = "${path_relative_to_include()}/${get_env("ENVIRONMENT")}/${get_env("TG_TOOL", "terraform")}/terraform.tfstate"
-    encrypt = true
-    
-    # AWS e OCI (S3 compatível)
-    region       = "sa-east-1"
-    use_lockfile = local.cloud != "azure" && local.cloud != "gcp" ? true : null
-    
-    # Azure (azurerm) e GCP (gcs) usam outros parâmetros
-    # Nota: Para o Azure, o bucket é o nome do Container, e ele precisa de resource_group_name
-    # Se você não tiver uma Storage Account para o state no Azure, precisará criar.
-    resource_group_name = local.cloud == "azure" ? "rg-paranauelabs-state" : null
-    
-    # Se o GCP precisar de credenciais específicas, use o GOOGLE_APPLICATION_CREDENTIALS do ambiente
-  }
+  # A mágica acontece aqui: merge() inclui apenas as chaves da cloud correta
+  config = merge(
+    # --- AWS e OCI (S3 Compatível) ---
+    local.cloud == "aws" || local.cloud == "oci" ? {
+      bucket       = "paranauelabs-terragrunt-state"
+      key          = local.state_key
+      region       = "sa-east-1"
+      encrypt      = true
+      use_lockfile = true
+    } : {},
+
+    # --- Azure ---
+    local.cloud == "azure" ? {
+      resource_group_name  = "rg-paranauelabs-state"
+      storage_account_name = "stparanauelabsstate" # Você precisará criar esse Storage Account
+      container_name       = "tfstate"
+      key                  = local.state_key
+    } : {},
+
+    # --- GCP ---
+    local.cloud == "gcp" ? {
+      bucket = "paranauelabs-terragrunt-state-gcp" # Buckets do GCS precisam ser globalmente únicos
+      prefix = "${path_relative_to_include()}/${local.env}/${local.tool}"
+    } : {}
+  )
 }

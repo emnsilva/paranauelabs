@@ -219,6 +219,7 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TG_BACKEND_BOOTSTRAP: "true"
     steps:
       - uses: actions/checkout@v4
       
