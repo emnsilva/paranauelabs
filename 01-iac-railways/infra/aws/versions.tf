@@ -1,15 +1,14 @@
 terraform {
-  required_version = ">= 1.12.6"
+  required_version = ">= 1.13.0"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.62.0"
+      version = "~> 6.73.0"
     }
   }
 
   cloud {
-    hostname     = "app.terraform.io"
     organization = "ParanaueLabs"
   
     workspaces {
