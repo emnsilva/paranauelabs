@@ -2,9 +2,13 @@ name: OpenTofu Drift Audit (Cron)
 
 on:
   schedule:
-    # Roda todos os dias à 04:00 AM (Horário de Brasília / 07:00 UTC) - 1h após o Terraform para não estourar limites do TFC
+    # Roda todos os dias à 04:00 AM (Horário de Brasília / 07:00 UTC)
     - cron: "0 7 * * *"
   workflow_dispatch: # Permite rodar manualmente para testar
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   drift-check:
@@ -18,42 +22,68 @@ jobs:
     environment: ${{ matrix.environment }}
     defaults:
       run:
-        working-directory: 01-iac-railways/opentofu/${{ matrix.cloud }}
+        working-directory: 01-iac-railways/live/${{ matrix.cloud }}
         
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TF_TOKEN_app_terraform_io }}
-      TF_VAR_ENVIRONMENT: ${{ matrix.environment }}
-      AWS_WS: ${{ vars.TF_WORKSPACE_TOFU_AWS }}
-      AZURE_WS: ${{ vars.TF_WORKSPACE_TOFU_AZURE }}
-      GCP_WS: ${{ vars.TF_WORKSPACE_TOFU_GCP }}
-      OCI_WS: ${{ vars.TF_WORKSPACE_TOFU_OCI }}
+      TG_TOOL: "opentofu"
+      TG_TF_PATH: "tofu"
+      ENVIRONMENT: ${{ matrix.environment }}
       
     steps:
       - uses: actions/checkout@v4
+      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
-          tofu_version: 1.12.6
-          
-      - name: Set Workspace
+          tofu_version: 1.13.9
+
+      - name: Setup Terragrunt
         run: |
-          if [ "${{ matrix.cloud }}" == "aws" ]; then echo "TF_WORKSPACE=$AWS_WS" >> $GITHUB_ENV
-          elif [ "${{ matrix.cloud }}" == "azure" ]; then echo "TF_WORKSPACE=$AZURE_WS" >> $GITHUB_ENV
-          elif [ "${{ matrix.cloud }}" == "gcp" ]; then echo "TF_WORKSPACE=$GCP_WS" >> $GITHUB_ENV
-          elif [ "${{ matrix.cloud }}" == "oci" ]; then echo "TF_WORKSPACE=$OCI_WS" >> $GITHUB_ENV
-          fi
-          
-      - name: OpenTofu Init
-        run: tofu init
+          wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
+          chmod +x /usr/local/bin/terragrunt
+
+      # --- OIDC AUTH ---
+      - name: Configure AWS Credentials
+        if: matrix.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: sa-east-1
+
+      - name: Azure Login
+        if: matrix.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.ARM_CLIENT_ID }}
+          tenant-id: ${{ secrets.ARM_TENANT_ID }}
+          subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
+      - name: Authenticate to Google Cloud
+        if: matrix.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Terragrunt Init
+        run: terragrunt init
         
-      - name: OpenTofu Plan (Drift Check)
+      - name: Terragrunt Plan (Drift Check)
         id: plan
-        run: tofu plan -detailed-exitcode
-        continue-on-error: true
-        
-      - name: Alert on Drift
-        if: steps.plan.outcome == 'failure'
         run: |
-          echo "🚨 DRIFT DETECTED em ${{ matrix.cloud }} - ${{ matrix.environment }} 🚨"
-          echo "A infraestrutura na nuvem difere do código versionado no Git!"
-          exit 1
+          set +e
+          OUTPUT=$(terragrunt plan -detailed-exitcode -refresh-only 2>&1)
+          EXIT_CODE=$?
+          echo "$OUTPUT"
+          set -e
+
+          if echo "$OUTPUT" | grep -q "No changes."; then
+            echo "✅ Nenhum drift detectado na infraestrutura."
+            exit 0
+          elif [ $EXIT_CODE -eq 2 ]; then
+            echo "🚨 DRIFT REAL DETECTADO! Recursos divergiram do state."
+            exit 1
+          elif [ $EXIT_CODE -eq 1 ]; then
+            echo "❌ Ocorreu um erro ao executar o plano."
+            exit 1
+          fi

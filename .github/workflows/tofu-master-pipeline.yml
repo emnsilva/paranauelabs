@@ -28,6 +28,11 @@ on:
           - deploy
           - destroy
 
+# Necessário para o OIDC funcionar (Zero Trust)
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   # Validate
   validate:
@@ -36,31 +41,52 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     defaults:
       run:
-        working-directory: 01-iac-railways/opentofu/${{ github.event.inputs.cloud }}
+        # Aponta para a pasta 'live' do Terragrunt
+        working-directory: 01-iac-railways/live/${{ github.event.inputs.cloud }}
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TF_TOKEN_app_terraform_io }}
-      TF_VAR_ENVIRONMENT: ${{ github.event.inputs.environment }}
-      AWS_WS: ${{ vars.TF_WORKSPACE_TOFU_AWS }}
-      AZURE_WS: ${{ vars.TF_WORKSPACE_TOFU_AZURE }}
-      GCP_WS: ${{ vars.TF_WORKSPACE_TOFU_GCP }}
-      OCI_WS: ${{ vars.TF_WORKSPACE_TOFU_OCI }}
+      TG_TOOL: "opentofu"
+      TG_TF_PATH: "tofu" # Diz ao Terragrunt para usar OpenTofu
+      ENVIRONMENT: ${{ github.event.inputs.environment }}
     steps:
       - uses: actions/checkout@v4
+      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
-          tofu_version: 1.12.6
-      - name: Set Workspace
+          tofu_version: 1.13.9
+
+      - name: Setup Terragrunt
         run: |
-          if [ "${{ github.event.inputs.cloud }}" == "aws" ]; then echo "TF_WORKSPACE=$AWS_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "azure" ]; then echo "TF_WORKSPACE=$AZURE_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "gcp" ]; then echo "TF_WORKSPACE=$GCP_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "oci" ]; then echo "TF_WORKSPACE=$OCI_WS" >> $GITHUB_ENV
-          fi
-      - name: OpenTofu Init
-        run: tofu init
-      - name: OpenTofu Validate
-        run: tofu validate
+          wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
+          chmod +x /usr/local/bin/terragrunt
+
+      # --- AUTENTICAÇÃO OIDC ---
+      - name: Configure AWS Credentials
+        if: inputs.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: sa-east-1
+
+      - name: Azure Login
+        if: inputs.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.ARM_CLIENT_ID }}
+          tenant-id: ${{ secrets.ARM_TENANT_ID }}
+          subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
+      - name: Authenticate to Google Cloud
+        if: inputs.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Terragrunt Init
+        run: terragrunt init
+      - name: Terragrunt Validate
+        run: terragrunt validate
 
   # TFSEC (Análise de Segurança)
   tfsec:
@@ -72,7 +98,8 @@ jobs:
       - name: Run tfsec
         uses: aquasecurity/tfsec-action@v1.0.0
         with:
-          working_directory: 01-iac-railways/opentofu/${{ github.event.inputs.cloud }}
+          # Aponta para o código HCL puro
+          working_directory: 01-iac-railways/infra/${{ github.event.inputs.cloud }}
 
   # Plan
   plan:
@@ -82,31 +109,50 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     defaults:
       run:
-        working-directory: 01-iac-railways/opentofu/${{ github.event.inputs.cloud }}
+        working-directory: 01-iac-railways/live/${{ github.event.inputs.cloud }}
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TF_TOKEN_app_terraform_io }}
-      TF_VAR_ENVIRONMENT: ${{ github.event.inputs.environment }}
-      AWS_WS: ${{ vars.TF_WORKSPACE_TOFU_AWS }}
-      AZURE_WS: ${{ vars.TF_WORKSPACE_TOFU_AZURE }}
-      GCP_WS: ${{ vars.TF_WORKSPACE_TOFU_GCP }}
-      OCI_WS: ${{ vars.TF_WORKSPACE_TOFU_OCI }}
+      TG_TOOL: "opentofu"
+      TG_TF_PATH: "tofu"
+      ENVIRONMENT: ${{ github.event.inputs.environment }}
     steps:
       - uses: actions/checkout@v4
+      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
-          tofu_version: 1.12.6
-      - name: Set Workspace
+          tofu_version: 1.13.9
+
+      - name: Setup Terragrunt
         run: |
-          if [ "${{ github.event.inputs.cloud }}" == "aws" ]; then echo "TF_WORKSPACE=$AWS_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "azure" ]; then echo "TF_WORKSPACE=$AZURE_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "gcp" ]; then echo "TF_WORKSPACE=$GCP_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "oci" ]; then echo "TF_WORKSPACE=$OCI_WS" >> $GITHUB_ENV
-          fi
-      - name: OpenTofu Init
-        run: tofu init
-      - name: OpenTofu Plan
-        run: tofu plan
+          wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
+          chmod +x /usr/local/bin/terragrunt
+
+      - name: Configure AWS Credentials
+        if: inputs.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: sa-east-1
+
+      - name: Azure Login
+        if: inputs.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.ARM_CLIENT_ID }}
+          tenant-id: ${{ secrets.ARM_TENANT_ID }}
+          subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
+      - name: Authenticate to Google Cloud
+        if: inputs.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Terragrunt Init
+        run: terragrunt init
+      - name: Terragrunt Plan
+        run: terragrunt plan
 
   # Apply
   apply:
@@ -116,31 +162,50 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     defaults:
       run:
-        working-directory: 01-iac-railways/opentofu/${{ github.event.inputs.cloud }}
+        working-directory: 01-iac-railways/live/${{ github.event.inputs.cloud }}
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TF_TOKEN_app_terraform_io }}
-      TF_VAR_ENVIRONMENT: ${{ github.event.inputs.environment }}
-      AWS_WS: ${{ vars.TF_WORKSPACE_TOFU_AWS }}
-      AZURE_WS: ${{ vars.TF_WORKSPACE_TOFU_AZURE }}
-      GCP_WS: ${{ vars.TF_WORKSPACE_TOFU_GCP }}
-      OCI_WS: ${{ vars.TF_WORKSPACE_TOFU_OCI }}
+      TG_TOOL: "opentofu"
+      TG_TF_PATH: "tofu"
+      ENVIRONMENT: ${{ github.event.inputs.environment }}
     steps:
       - uses: actions/checkout@v4
+      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
-          tofu_version: 1.12.6
-      - name: Set Workspace
+          tofu_version: 1.13.9
+
+      - name: Setup Terragrunt
         run: |
-          if [ "${{ github.event.inputs.cloud }}" == "aws" ]; then echo "TF_WORKSPACE=$AWS_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "azure" ]; then echo "TF_WORKSPACE=$AZURE_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "gcp" ]; then echo "TF_WORKSPACE=$GCP_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "oci" ]; then echo "TF_WORKSPACE=$OCI_WS" >> $GITHUB_ENV
-          fi
-      - name: OpenTofu Init
-        run: tofu init
-      - name: OpenTofu Apply
-        run: tofu apply -auto-approve
+          wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
+          chmod +x /usr/local/bin/terragrunt
+
+      - name: Configure AWS Credentials
+        if: inputs.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: sa-east-1
+
+      - name: Azure Login
+        if: inputs.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.ARM_CLIENT_ID }}
+          tenant-id: ${{ secrets.ARM_TENANT_ID }}
+          subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
+      - name: Authenticate to Google Cloud
+        if: inputs.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Terragrunt Init
+        run: terragrunt init
+      - name: Terragrunt Apply
+        run: terragrunt apply -auto-approve
 
   # Destroy
   destroy:
@@ -149,28 +214,47 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     defaults:
       run:
-        working-directory: 01-iac-railways/opentofu/${{ github.event.inputs.cloud }}
+        working-directory: 01-iac-railways/live/${{ github.event.inputs.cloud }}
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TF_TOKEN_app_terraform_io }}
-      TF_VAR_ENVIRONMENT: ${{ github.event.inputs.environment }}
-      AWS_WS: ${{ vars.TF_WORKSPACE_TOFU_AWS }}
-      AZURE_WS: ${{ vars.TF_WORKSPACE_TOFU_AZURE }}
-      GCP_WS: ${{ vars.TF_WORKSPACE_TOFU_GCP }}
-      OCI_WS: ${{ vars.TF_WORKSPACE_TOFU_OCI }}
+      TG_TOOL: "opentofu"
+      TG_TF_PATH: "tofu"
+      ENVIRONMENT: ${{ github.event.inputs.environment }}
     steps:
       - uses: actions/checkout@v4
+      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
-          tofu_version: 1.12.6
-      - name: Set Workspace
+          tofu_version: 1.13.9
+
+      - name: Setup Terragrunt
         run: |
-          if [ "${{ github.event.inputs.cloud }}" == "aws" ]; then echo "TF_WORKSPACE=$AWS_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "azure" ]; then echo "TF_WORKSPACE=$AZURE_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "gcp" ]; then echo "TF_WORKSPACE=$GCP_WS" >> $GITHUB_ENV
-          elif [ "${{ github.event.inputs.cloud }}" == "oci" ]; then echo "TF_WORKSPACE=$OCI_WS" >> $GITHUB_ENV
-          fi
-      - name: OpenTofu Init
-        run: tofu init
-      - name: OpenTofu Destroy
-        run: tofu destroy -auto-approve
+          wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
+          chmod +x /usr/local/bin/terragrunt
+
+      - name: Configure AWS Credentials
+        if: inputs.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: sa-east-1
+
+      - name: Azure Login
+        if: inputs.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.ARM_CLIENT_ID }}
+          tenant-id: ${{ secrets.ARM_TENANT_ID }}
+          subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
+      - name: Authenticate to Google Cloud
+        if: inputs.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Terragrunt Init
+        run: terragrunt init
+      - name: Terragrunt Destroy
+        run: terragrunt destroy -auto-approve
