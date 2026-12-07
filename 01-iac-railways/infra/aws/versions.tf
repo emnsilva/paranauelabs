@@ -4,15 +4,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.73.0"
-    }
-  }
-
-  cloud {
-    organization = "ParanaueLabs"
-  
-    workspaces {
-      tags = ["aws"]
+      version = "~> 6.75.0"
     }
   }
 }

@@ -1,9 +1,12 @@
-# providers.tf
-# Configura a conexão com o Azure.
-
 provider "azurerm" {
-  features {}
-  
-  # O TFC injeta o subscription_id, client_id e tenant_id via OIDC nativo.
-  # O Azure não suporta 'default_tags' no bloco do provider.
+  features {
+    resource_group {
+      prevent_deletion_if_contains_resources = false
+    }
+  }
+
+  # O provider azurerm lê automaticamente as variáveis ARM_CLIENT_ID,
+  # ARM_TENANT_ID, ARM_SUBSCRIPTION_ID e ARM_OIDC_TOKEN_FILE_PATH
+  # injetadas pelo pipeline.
+  use_oidc = true
 }
