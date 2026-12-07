@@ -16,9 +16,7 @@ remote_state {
     if_exists = "overwrite_terragrunt"
   }
 
-  # ⬇️ ADICIONE ESTA LINHA AQUI ⬇️
-  # Diz ao Terragrunt para criar o backend caso não exista
-  bootstrap = true
+  # ⬇️ A LINHA bootstrap = true FOI REMOVIDA ⬇️
 
   config = merge(
     # AWS e OCI
