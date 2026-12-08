@@ -58,8 +58,6 @@ jobs:
       TF_VAR_private_key_path: "/home/runner/oci_key.pem"
       TF_VAR_compartment_ocid: ${{ secrets.OCI_COMPARTMENT_OCID }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
-      OCI_ACCESS_KEY: ${{ secrets.OCI_ACCESS_KEY }}
-      OCI_SECRET_KEY: ${{ secrets.OCI_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Configurar OpenTofu
@@ -75,6 +73,8 @@ jobs:
         run: |
           echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
           chmod 600 /home/runner/oci_key.pem
+          echo "AWS_ACCESS_KEY_ID=${{ secrets.OCI_ACCESS_KEY }}" >> $GITHUB_ENV
+          echo "AWS_SECRET_ACCESS_KEY=${{ secrets.OCI_SECRET_KEY }}" >> $GITHUB_ENV
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -137,8 +137,6 @@ jobs:
       TF_VAR_private_key_path: "/home/runner/oci_key.pem"
       TF_VAR_compartment_ocid: ${{ secrets.OCI_COMPARTMENT_OCID }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
-      OCI_ACCESS_KEY: ${{ secrets.OCI_ACCESS_KEY }}
-      OCI_SECRET_KEY: ${{ secrets.OCI_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Configurar OpenTofu
@@ -154,6 +152,8 @@ jobs:
         run: |
           echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
           chmod 600 /home/runner/oci_key.pem
+          echo "AWS_ACCESS_KEY_ID=${{ secrets.OCI_ACCESS_KEY }}" >> $GITHUB_ENV
+          echo "AWS_SECRET_ACCESS_KEY=${{ secrets.OCI_SECRET_KEY }}" >> $GITHUB_ENV
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -215,8 +215,6 @@ jobs:
       TF_VAR_private_key_path: "/home/runner/oci_key.pem"
       TF_VAR_compartment_ocid: ${{ secrets.OCI_COMPARTMENT_OCID }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
-      OCI_ACCESS_KEY: ${{ secrets.OCI_ACCESS_KEY }}
-      OCI_SECRET_KEY: ${{ secrets.OCI_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Configurar OpenTofu
@@ -232,6 +230,8 @@ jobs:
         run: |
           echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
           chmod 600 /home/runner/oci_key.pem
+          echo "AWS_ACCESS_KEY_ID=${{ secrets.OCI_ACCESS_KEY }}" >> $GITHUB_ENV
+          echo "AWS_SECRET_ACCESS_KEY=${{ secrets.OCI_SECRET_KEY }}" >> $GITHUB_ENV
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -281,8 +281,6 @@ jobs:
       TF_VAR_private_key_path: "/home/runner/oci_key.pem"
       TF_VAR_compartment_ocid: ${{ secrets.OCI_COMPARTMENT_OCID }}
       OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
-      OCI_ACCESS_KEY: ${{ secrets.OCI_ACCESS_KEY }}
-      OCI_SECRET_KEY: ${{ secrets.OCI_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Configurar OpenTofu
@@ -298,6 +296,8 @@ jobs:
         run: |
           echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
           chmod 600 /home/runner/oci_key.pem
+          echo "AWS_ACCESS_KEY_ID=${{ secrets.OCI_ACCESS_KEY }}" >> $GITHUB_ENV
+          echo "AWS_SECRET_ACCESS_KEY=${{ secrets.OCI_SECRET_KEY }}" >> $GITHUB_ENV
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4

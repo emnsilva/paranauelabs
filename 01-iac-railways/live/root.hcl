@@ -55,10 +55,11 @@ remote_state {
       region   = "sa-saopaulo-1"
       encrypt  = true
       
-      # Usando format() para evitar quebra de parser com aspas duplas
       endpoint   = format("https://%s.compat.objectstorage.sa-saopaulo-1.oraclecloud.com", get_env("OCI_NAMESPACE"))
-      access_key = get_env("OCI_ACCESS_KEY")
-      secret_key = get_env("OCI_SECRET_KEY")
+      
+      # Usando os nomes padrão da AWS (que serão injetados no workflow)
+      access_key = get_env("AWS_ACCESS_KEY_ID")
+      secret_key = get_env("AWS_SECRET_ACCESS_KEY")
       
       # Configurações obrigatórias para compatibilidade do S3 com a OCI
       skip_credentials_validation = true
