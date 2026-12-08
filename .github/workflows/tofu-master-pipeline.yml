@@ -45,32 +45,29 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TF_INPUT: "false"
       TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+      TF_VAR_billing_account_id: ${{ secrets.GCP_BILLING_ACCOUNT_ID }}
       ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
       ARM_USE_OIDC: true
     steps:
       - uses: actions/checkout@v4
-      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: 1.13.9
-
       - name: Setup Terragrunt
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
-
-      # --- OIDC AUTH ---
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
-
       - name: Azure Login
         if: inputs.cloud == 'azure'
         uses: azure/login@v2
@@ -78,14 +75,12 @@ jobs:
           client-id: ${{ secrets.ARM_CLIENT_ID }}
           tenant-id: ${{ secrets.ARM_TENANT_ID }}
           subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
-
       - name: Authenticate to Google Cloud
         if: inputs.cloud == 'gcp'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-
       - name: Terragrunt Init
         run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Validate
@@ -103,7 +98,7 @@ jobs:
         with:
           working_directory: 01-iac-railways/infra/${{ github.event.inputs.cloud }}
 
-  # Plan + Conftest (Policy as Code)
+  # Plan + Conftest
   plan:
     needs: [validate, tfsec]
     if: ${{ github.event.inputs.action == 'deploy' }}
@@ -116,31 +111,29 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TF_INPUT: "false"
       TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+      TF_VAR_billing_account_id: ${{ secrets.GCP_BILLING_ACCOUNT_ID }}
       ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
       ARM_USE_OIDC: true
     steps:
       - uses: actions/checkout@v4
-      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: 1.13.9
-
       - name: Setup Terragrunt
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
-
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
-
       - name: Azure Login
         if: inputs.cloud == 'azure'
         uses: azure/login@v2
@@ -148,29 +141,23 @@ jobs:
           client-id: ${{ secrets.ARM_CLIENT_ID }}
           tenant-id: ${{ secrets.ARM_TENANT_ID }}
           subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
-
       - name: Authenticate to Google Cloud
         if: inputs.cloud == 'gcp'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-      
       - name: Terragrunt Init
         run: terragrunt init --backend-bootstrap --non-interactive
-      
-      # ---- VALIDAÇÃO DE POLÍTICAS (OPA) ----
       - name: Install Conftest
         run: |
           wget -q -O /tmp/conftest.tar.gz https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz
           tar -xzf /tmp/conftest.tar.gz -C /usr/local/bin conftest
           chmod +x /usr/local/bin/conftest
-      
       - name: Terragrunt Plan (Generate JSON)
         run: |
           terragrunt plan -out=tfplan.binary
           terragrunt show -json tfplan.binary > tfplan.json
-      
       - name: Run OPA Policy Check (Conftest)
         working-directory: 01-iac-railways
         run: |
@@ -189,31 +176,29 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TF_INPUT: "false"
       TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+      TF_VAR_billing_account_id: ${{ secrets.GCP_BILLING_ACCOUNT_ID }}
       ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
       ARM_USE_OIDC: true
     steps:
       - uses: actions/checkout@v4
-      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: 1.13.9
-
       - name: Setup Terragrunt
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
-
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
-
       - name: Azure Login
         if: inputs.cloud == 'azure'
         uses: azure/login@v2
@@ -221,14 +206,12 @@ jobs:
           client-id: ${{ secrets.ARM_CLIENT_ID }}
           tenant-id: ${{ secrets.ARM_TENANT_ID }}
           subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
-
       - name: Authenticate to Google Cloud
         if: inputs.cloud == 'gcp'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-
       - name: Terragrunt Init
         run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Apply
@@ -246,31 +229,29 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TF_INPUT: "false"
       TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+      TF_VAR_billing_account_id: ${{ secrets.GCP_BILLING_ACCOUNT_ID }}
       ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
       ARM_USE_OIDC: true
     steps:
       - uses: actions/checkout@v4
-      
       - name: Configurar OpenTofu
         uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: 1.13.9
-
       - name: Setup Terragrunt
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
-
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
-
       - name: Azure Login
         if: inputs.cloud == 'azure'
         uses: azure/login@v2
@@ -278,14 +259,12 @@ jobs:
           client-id: ${{ secrets.ARM_CLIENT_ID }}
           tenant-id: ${{ secrets.ARM_TENANT_ID }}
           subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
-
       - name: Authenticate to Google Cloud
         if: inputs.cloud == 'gcp'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-
       - name: Terragrunt Init
         run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Destroy
