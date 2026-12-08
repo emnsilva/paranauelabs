@@ -52,6 +52,14 @@ jobs:
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
       ARM_USE_OIDC: true
+      TF_VAR_tenancy_ocid: ${{ secrets.OCI_TENANCY_OCID }}
+      TF_VAR_user_ocid: ${{ secrets.OCI_USER_OCID }}
+      TF_VAR_fingerprint: ${{ secrets.OCI_FINGERPRINT }}
+      TF_VAR_private_key_path: "/home/runner/oci_key.pem"
+      TF_VAR_compartment_ocid: ${{ secrets.OCI_COMPARTMENT_OCID }}
+      OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+      OCI_ACCESS_KEY: ${{ secrets.OCI_ACCESS_KEY }}
+      OCI_SECRET_KEY: ${{ secrets.OCI_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Configurar OpenTofu
@@ -62,6 +70,11 @@ jobs:
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
+      - name: Setup OCI Credentials
+        if: inputs.cloud == 'oci'
+        run: |
+          echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
+          chmod 600 /home/runner/oci_key.pem
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -118,6 +131,14 @@ jobs:
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
       ARM_USE_OIDC: true
+      TF_VAR_tenancy_ocid: ${{ secrets.OCI_TENANCY_OCID }}
+      TF_VAR_user_ocid: ${{ secrets.OCI_USER_OCID }}
+      TF_VAR_fingerprint: ${{ secrets.OCI_FINGERPRINT }}
+      TF_VAR_private_key_path: "/home/runner/oci_key.pem"
+      TF_VAR_compartment_ocid: ${{ secrets.OCI_COMPARTMENT_OCID }}
+      OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+      OCI_ACCESS_KEY: ${{ secrets.OCI_ACCESS_KEY }}
+      OCI_SECRET_KEY: ${{ secrets.OCI_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Configurar OpenTofu
@@ -128,6 +149,11 @@ jobs:
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
+      - name: Setup OCI Credentials
+        if: inputs.cloud == 'oci'
+        run: |
+          echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
+          chmod 600 /home/runner/oci_key.pem
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -156,7 +182,7 @@ jobs:
           chmod +x /usr/local/bin/conftest
       - name: Terragrunt Plan (Generate JSON)
         run: |
-          terragrunt plan -out=tfplan.binary
+          terragrunt plan -lock-timeout=5m -out=tfplan.binary
           terragrunt show -json tfplan.binary > tfplan.json
       - name: Run OPA Policy Check (Conftest)
         working-directory: 01-iac-railways
@@ -183,6 +209,14 @@ jobs:
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
       ARM_USE_OIDC: true
+      TF_VAR_tenancy_ocid: ${{ secrets.OCI_TENANCY_OCID }}
+      TF_VAR_user_ocid: ${{ secrets.OCI_USER_OCID }}
+      TF_VAR_fingerprint: ${{ secrets.OCI_FINGERPRINT }}
+      TF_VAR_private_key_path: "/home/runner/oci_key.pem"
+      TF_VAR_compartment_ocid: ${{ secrets.OCI_COMPARTMENT_OCID }}
+      OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+      OCI_ACCESS_KEY: ${{ secrets.OCI_ACCESS_KEY }}
+      OCI_SECRET_KEY: ${{ secrets.OCI_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Configurar OpenTofu
@@ -193,6 +227,11 @@ jobs:
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
+      - name: Setup OCI Credentials
+        if: inputs.cloud == 'oci'
+        run: |
+          echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
+          chmod 600 /home/runner/oci_key.pem
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -236,6 +275,14 @@ jobs:
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
       ARM_USE_OIDC: true
+      TF_VAR_tenancy_ocid: ${{ secrets.OCI_TENANCY_OCID }}
+      TF_VAR_user_ocid: ${{ secrets.OCI_USER_OCID }}
+      TF_VAR_fingerprint: ${{ secrets.OCI_FINGERPRINT }}
+      TF_VAR_private_key_path: "/home/runner/oci_key.pem"
+      TF_VAR_compartment_ocid: ${{ secrets.OCI_COMPARTMENT_OCID }}
+      OCI_NAMESPACE: ${{ secrets.OCI_NAMESPACE }}
+      OCI_ACCESS_KEY: ${{ secrets.OCI_ACCESS_KEY }}
+      OCI_SECRET_KEY: ${{ secrets.OCI_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Configurar OpenTofu
@@ -246,6 +293,11 @@ jobs:
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
+      - name: Setup OCI Credentials
+        if: inputs.cloud == 'oci'
+        run: |
+          echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
+          chmod 600 /home/runner/oci_key.pem
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4

@@ -1,34 +1,46 @@
-# network.tf
-# Provisionamento da Rede (VCN, Subnets e Security Lists)
-
-# VCN (Virtual Cloud Network) - Equivalente à VPC da AWS
-resource "oci_core_vcn" "lab_vcn" {
-  compartment_id = data.oci_identity_compartment.lab_compartment.id
+resource "oci_core_vcn" "vcn" {
+  compartment_id = var.compartment_ocid
+  cidr_blocks    = ["10.5.0.0/16"]
   display_name   = "vcn-${var.environment}"
-  cidr_block     = "10.0.0.0/16"
+  dns_label      = "vcn${var.environment}"
 }
 
-# Subnet
-resource "oci_core_subnet" "lab_subnet" {
-  compartment_id = data.oci_identity_compartment.lab_compartment.id
-  vcn_id         = oci_core_vcn.lab_vcn.id
-  cidr_block     = "10.0.1.0/24"
-  display_name   = "subnet-${var.environment}"
+resource "oci_core_internet_gateway" "igw" {
+  compartment_id = var.compartment_ocid
+  vcn_id         = oci_core_vcn.vcn.id
+  display_name   = "igw-${var.environment}"
+  enabled        = true
 }
 
-# Security List (Equivalente ao Security Group)
-resource "oci_core_security_list" "lab_sl" {
-  compartment_id = data.oci_identity_compartment.lab_compartment.id
-  vcn_id         = oci_core_vcn.lab_vcn.id
+resource "oci_core_route_table" "rt" {
+  compartment_id = var.compartment_ocid
+  vcn_id         = oci_core_vcn.vcn.id
+  display_name   = "rt-${var.environment}"
+
+  route_rules {
+    destination       = "0.0.0.0/0"
+    network_entity_id = oci_core_internet_gateway.igw.id
+  }
+}
+
+resource "oci_core_security_list" "sl" {
+  compartment_id = var.compartment_ocid
+  vcn_id         = oci_core_vcn.vcn.id
   display_name   = "sl-${var.environment}"
 
-  # tfsec:ignore:oci-core-no-public-ingress : Laboratório requer acesso HTTP público ao servidor Web.
-  ingress_security_rules {
-    source   = "0.0.0.0/0"
-    protocol = "6"
-    tcp_options {
-      min = 80
-      max = 80
-    }
+  # Bloqueia tudo por padrão (Zero Trust)
+  egress_security_rules {
+    destination = "0.0.0.0/0"
+    protocol    = "all"
+    description = "Allow all egress"
   }
+}
+
+resource "oci_core_subnet" "private" {
+  compartment_id    = var.compartment_ocid
+  vcn_id            = oci_core_vcn.vcn.id
+  cidr_block        = "10.5.1.0/24"
+  display_name      = "subnet-private-${var.environment}"
+  route_table_id    = oci_core_route_table.rt.id
+  security_list_ids = [oci_core_security_list.sl.id]
 }
