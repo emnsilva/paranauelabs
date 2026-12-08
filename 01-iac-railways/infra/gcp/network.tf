@@ -12,6 +12,7 @@ resource "google_compute_subnetwork" "public_primary" {
   project       = var.project_id
 }
 
+# tfsec:ignore:google-compute-enable-vpc-flow-logs : Flow Logs geram custos de ingestão e armazenamento no GCP. Desativado para FinOps do lab.
 resource "google_compute_subnetwork" "private_primary" {
   name          = "subnet-private-${var.environment}"
   ip_cidr_range = "10.4.2.0/24"
