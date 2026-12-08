@@ -4,6 +4,7 @@ resource "google_compute_network" "vpc_primary" {
   project                 = var.project_id
 }
 
+# tfsec:ignore:google-compute-enable-vpc-flow-logs : Flow Logs geram custos de ingestão. Desativado para FinOps do lab.
 resource "google_compute_subnetwork" "public_primary" {
   name          = "subnet-public-${var.environment}"
   ip_cidr_range = "10.4.1.0/24"
@@ -12,7 +13,7 @@ resource "google_compute_subnetwork" "public_primary" {
   project       = var.project_id
 }
 
-# tfsec:ignore:google-compute-enable-vpc-flow-logs : Flow Logs geram custos de ingestão e armazenamento no GCP. Desativado para FinOps do lab.
+# tfsec:ignore:google-compute-enable-vpc-flow-logs : Flow Logs geram custos de ingestão. Desativado para FinOps do lab.
 resource "google_compute_subnetwork" "private_primary" {
   name          = "subnet-private-${var.environment}"
   ip_cidr_range = "10.4.2.0/24"
@@ -21,7 +22,7 @@ resource "google_compute_subnetwork" "private_primary" {
   project       = var.project_id
 }
 
-# Firewall: Bloqueia tudo por padrão (equivalente ao DenyAll da AWS/Azure)
+# Firewall: Bloqueia tudo por padrão
 resource "google_compute_firewall" "deny_all" {
   name    = "deny-all-${var.environment}"
   network = google_compute_network.vpc_primary.name
