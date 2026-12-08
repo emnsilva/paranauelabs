@@ -1,32 +1,19 @@
-# compute.tf
-# Provisionamento de Computação (Compute Instances)
-
-data "google_compute_image" "debian" {
-  family  = "debian-12"
-  project = "debian-cloud"
-}
-
-# tfsec:ignore:google-compute-no-project-wide-ssh-keys : Laboratório não utiliza chaves SSH de projeto, ignore para não bloquear a esteira.
-# tfsec:ignore:google-compute-vm-disk-encryption-customer-key : KMS gerenciado pelo cliente custa $1/mês, default do Google atende ao lab.
-resource "google_compute_instance" "vm_instance_primary" {
+resource "google_compute_instance" "compute_primary" {
   name         = "vm-primary-${var.environment}"
   machine_type = "e2-micro"
-  zone         = "${var.GCP_PRIMARY_REGION}-b"
-
-  # Segurança exigida pelo tfsec (Shielded VM)
-  shielded_instance_config {
-    enable_vtpm = true
-    enable_integrity_monitoring = true
-  }
+  zone         = "${var.gcp_region_primary}-a"
+  project      = var.project_id
 
   boot_disk {
     initialize_params {
-      image = data.google_compute_image.debian.self_link
+      image = "debian-cloud/debian-12"
     }
   }
 
   network_interface {
-    subnetwork = google_compute_subnetwork.subnet_primary.id
+    network    = google_compute_network.vpc_primary.name
+    subnetwork = google_compute_subnetwork.private_primary.name
+    # Sem access_config, a VM não recebe IP público (Zero Trust)
   }
 
   service_account {
@@ -34,36 +21,9 @@ resource "google_compute_instance" "vm_instance_primary" {
     scopes = ["cloud-platform"]
   }
 
-  tags = ["compute"]
-}
-
-# tfsec:ignore:google-compute-no-project-wide-ssh-keys : Laboratório não utiliza chaves SSH de projeto, ignore para não bloquear a esteira.
-# tfsec:ignore:google-compute-vm-disk-encryption-customer-key : KMS gerenciado pelo cliente custa $1/mês, default do Google atende ao lab.
-resource "google_compute_instance" "vm_instance_secondary" {
-  name         = "vm-secondary-${var.environment}"
-  machine_type = "e2-micro"
-  zone         = "${var.GCP_SECONDARY_REGION}-b"
-
-  # Segurança exigida pelo tfsec (Shielded VM)
-  shielded_instance_config {
-    enable_vtpm = true
-    enable_integrity_monitoring = true
+  labels = {
+    environment = var.environment
+    schedule    = var.enable_auto_shutdown_compute ? "off-hours" : "always-on"
+    project     = "paranauelabs"
   }
-
-  boot_disk {
-    initialize_params {
-      image = data.google_compute_image.debian.self_link
-    }
-  }
-
-  network_interface {
-    subnetwork = google_compute_subnetwork.subnet_secondary.id
-  }
-
-  service_account {
-    email  = google_service_account.vm_sa.email
-    scopes = ["cloud-platform"]
-  }
-
-  tags = ["compute"]
 }
