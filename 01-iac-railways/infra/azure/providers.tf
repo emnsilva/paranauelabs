@@ -4,9 +4,6 @@ provider "azurerm" {
       prevent_deletion_if_contains_resources = false
     }
   }
-
-  # O provider azurerm lê automaticamente as variáveis ARM_CLIENT_ID,
-  # ARM_TENANT_ID, ARM_SUBSCRIPTION_ID e ARM_OIDC_TOKEN_FILE_PATH
-  # injetadas pelo pipeline.
+  # O provider azurerm lê automaticamente as variáveis ARM_* do ambiente
   use_oidc = true
 }
