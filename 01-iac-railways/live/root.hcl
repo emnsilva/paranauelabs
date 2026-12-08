@@ -46,11 +46,11 @@ remote_state {
 
     # --- GCP ---
     local.cloud == "gcp" ? {
-      bucket = "paranauelabs-terragrunt-state-gcp"
-      # GCS usa 'prefix' em vez de 'key'
-      prefix = local.state_key
-      # A location é necessária para o bootstrap criar o bucket
+      bucket   = "paranauelabs-terragrunt-state-gcp"
+      prefix   = local.state_key
       location = "southamerica-east1"
+      # Adicione esta linha:
+      project  = get_env("TF_VAR_project_id")
     } : {}
   )
 }

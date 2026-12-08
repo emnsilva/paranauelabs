@@ -45,6 +45,7 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
       ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
@@ -115,6 +116,7 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
       ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
@@ -187,6 +189,7 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
       ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
@@ -243,6 +246,7 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
       ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
