@@ -97,7 +97,7 @@ jobs:
         run: |
           export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
           export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
-          terragrunt init --backend-bootstrap --non-interactive
+          terragrunt init --backend-bootstrap --non-interactive || terragrunt init --non-interactive
       - name: Terragrunt Init (AWS, Azure, GCP)
         if: inputs.cloud != 'oci'
         run: terragrunt init --backend-bootstrap --non-interactive
@@ -181,7 +181,7 @@ jobs:
         run: |
           export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
           export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
-          terragrunt init --backend-bootstrap --non-interactive
+          terragrunt init --backend-bootstrap --non-interactive || terragrunt init --non-interactive
       - name: Terragrunt Init (AWS, Azure, GCP)
         if: inputs.cloud != 'oci'
         run: terragrunt init --backend-bootstrap --non-interactive
@@ -272,7 +272,7 @@ jobs:
         run: |
           export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
           export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
-          terragrunt init --backend-bootstrap --non-interactive
+          terragrunt init --backend-bootstrap --non-interactive || terragrunt init --non-interactive
       - name: Terragrunt Init (AWS, Azure, GCP)
         if: inputs.cloud != 'oci'
         run: terragrunt init --backend-bootstrap --non-interactive
@@ -350,7 +350,7 @@ jobs:
         run: |
           export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
           export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
-          terragrunt init --backend-bootstrap --non-interactive
+          terragrunt init --backend-bootstrap --non-interactive || terragrunt init --non-interactive
       - name: Terragrunt Init (AWS, Azure, GCP)
         if: inputs.cloud != 'oci'
         run: terragrunt init --backend-bootstrap --non-interactive
