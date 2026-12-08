@@ -28,7 +28,6 @@ on:
           - deploy
           - destroy
 
-# Necessário para o OIDC funcionar (Zero Trust)
 permissions:
   id-token: write
   contents: read
@@ -41,11 +40,10 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     defaults:
       run:
-        # Aponta para a pasta 'live' do Terragrunt
         working-directory: 01-iac-railways/live/${{ github.event.inputs.cloud }}
     env:
       TG_TOOL: "opentofu"
-      TG_TF_PATH: "tofu" # Diz ao Terragrunt para usar OpenTofu
+      TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +58,7 @@ jobs:
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
 
-      # --- AUTENTICAÇÃO OIDC ---
+      # --- OIDC AUTH ---
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -84,11 +82,11 @@ jobs:
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
 
       - name: Terragrunt Init
-        run: terragrunt init
+        run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Validate
         run: terragrunt validate
 
-  # TFSEC (Análise de Segurança)
+  # TFSEC
   tfsec:
     needs: [validate]
     if: ${{ github.event.inputs.action == 'deploy' }}
@@ -98,7 +96,6 @@ jobs:
       - name: Run tfsec
         uses: aquasecurity/tfsec-action@v1.0.0
         with:
-          # Aponta para o código HCL puro
           working_directory: 01-iac-railways/infra/${{ github.event.inputs.cloud }}
 
   # Plan
@@ -127,6 +124,7 @@ jobs:
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
 
+      # --- OIDC AUTH ---
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -150,7 +148,7 @@ jobs:
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
 
       - name: Terragrunt Init
-        run: terragrunt init
+        run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Plan
         run: terragrunt plan
 
@@ -180,6 +178,7 @@ jobs:
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
 
+      # --- OIDC AUTH ---
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -203,7 +202,7 @@ jobs:
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
 
       - name: Terragrunt Init
-        run: terragrunt init
+        run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Apply
         run: terragrunt apply -auto-approve
 
@@ -219,7 +218,6 @@ jobs:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
-      TG_BACKEND_BOOTSTRAP: "true"
     steps:
       - uses: actions/checkout@v4
       
@@ -233,6 +231,7 @@ jobs:
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
 
+      # --- OIDC AUTH ---
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
@@ -256,6 +255,6 @@ jobs:
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
 
       - name: Terragrunt Init
-        run: terragrunt init
+        run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Destroy
         run: terragrunt destroy -auto-approve
