@@ -53,23 +53,24 @@ remote_state {
       bucket   = "paranauelabs-terragrunt-state-oci"
       key      = local.state_key
       region   = "sa-saopaulo-1"
-      encrypt  = true
       
       endpoint   = format("https://%s.compat.objectstorage.sa-saopaulo-1.oraclecloud.com", get_env("OCI_NAMESPACE"))
       
-      # Usando os nomes padrão da AWS (que serão injetados no workflow)
       access_key = get_env("AWS_ACCESS_KEY_ID")
       secret_key = get_env("AWS_SECRET_ACCESS_KEY")
       
-      # Corrige o erro de certificado TLS forçando o bucket na URL (path style)
       force_path_style            = true
-
-      # Configurações obrigatórias para compatibilidade do S3 com a OCI
       skip_credentials_validation = true
       skip_region_validation      = true
       skip_requesting_account_id  = true
       skip_metadata_api_check     = true
       skip_s3_checksum            = true
+      
+      # Skips para evitar que o Terragrunt tente aplicar configurações AWS no OCI
+      skip_bucket_versioning             = true
+      skip_bucket_ssencryption           = true
+      skip_bucket_enforced_tls           = true
+      skip_bucket_public_access_blocking = true
     } : {}
   )
 }
