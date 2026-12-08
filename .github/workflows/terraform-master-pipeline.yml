@@ -67,7 +67,7 @@ jobs:
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
-      - name: Setup OCI Credentials (File)
+      - name: Setup OCI Credentials
         if: inputs.cloud == 'oci'
         run: |
           echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
@@ -93,10 +93,10 @@ jobs:
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
       - name: Terragrunt Init (OCI)
         if: inputs.cloud == 'oci'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.OCI_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.OCI_SECRET_KEY }}
-        run: terragrunt init --backend-bootstrap --non-interactive
+        run: |
+          export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
+          export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
+          terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Init (AWS, Azure, GCP)
         if: inputs.cloud != 'oci'
         run: terragrunt init --backend-bootstrap --non-interactive
@@ -150,7 +150,7 @@ jobs:
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
-      - name: Setup OCI Credentials (File)
+      - name: Setup OCI Credentials
         if: inputs.cloud == 'oci'
         run: |
           echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
@@ -176,10 +176,10 @@ jobs:
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
       - name: Terragrunt Init (OCI)
         if: inputs.cloud == 'oci'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.OCI_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.OCI_SECRET_KEY }}
-        run: terragrunt init --backend-bootstrap --non-interactive
+        run: |
+          export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
+          export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
+          terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Init (AWS, Azure, GCP)
         if: inputs.cloud != 'oci'
         run: terragrunt init --backend-bootstrap --non-interactive
@@ -188,10 +188,15 @@ jobs:
           wget -q -O /tmp/conftest.tar.gz https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz
           tar -xzf /tmp/conftest.tar.gz -C /usr/local/bin conftest
           chmod +x /usr/local/bin/conftest
-      - name: Terragrunt Plan (Generate JSON)
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.OCI_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.OCI_SECRET_KEY }}
+      - name: Terragrunt Plan (OCI)
+        if: inputs.cloud == 'oci'
+        run: |
+          export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
+          export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
+          terragrunt plan -lock-timeout=5m -out=tfplan.binary
+          terragrunt show -json tfplan.binary > tfplan.json
+      - name: Terragrunt Plan (AWS, Azure, GCP)
+        if: inputs.cloud != 'oci'
         run: |
           terragrunt plan -lock-timeout=5m -out=tfplan.binary
           terragrunt show -json tfplan.binary > tfplan.json
@@ -235,7 +240,7 @@ jobs:
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
-      - name: Setup OCI Credentials (File)
+      - name: Setup OCI Credentials
         if: inputs.cloud == 'oci'
         run: |
           echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
@@ -261,17 +266,21 @@ jobs:
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
       - name: Terragrunt Init (OCI)
         if: inputs.cloud == 'oci'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.OCI_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.OCI_SECRET_KEY }}
-        run: terragrunt init --backend-bootstrap --non-interactive
+        run: |
+          export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
+          export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
+          terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Init (AWS, Azure, GCP)
         if: inputs.cloud != 'oci'
         run: terragrunt init --backend-bootstrap --non-interactive
-      - name: Terragrunt Apply
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.OCI_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.OCI_SECRET_KEY }}
+      - name: Terragrunt Apply (OCI)
+        if: inputs.cloud == 'oci'
+        run: |
+          export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
+          export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
+          terragrunt apply -auto-approve
+      - name: Terragrunt Apply (AWS, Azure, GCP)
+        if: inputs.cloud != 'oci'
         run: terragrunt apply -auto-approve
 
   # Destroy
@@ -308,7 +317,7 @@ jobs:
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
-      - name: Setup OCI Credentials (File)
+      - name: Setup OCI Credentials
         if: inputs.cloud == 'oci'
         run: |
           echo "${{ secrets.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
@@ -334,15 +343,19 @@ jobs:
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
       - name: Terragrunt Init (OCI)
         if: inputs.cloud == 'oci'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.OCI_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.OCI_SECRET_KEY }}
-        run: terragrunt init --backend-bootstrap --non-interactive
+        run: |
+          export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
+          export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
+          terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Init (AWS, Azure, GCP)
         if: inputs.cloud != 'oci'
         run: terragrunt init --backend-bootstrap --non-interactive
-      - name: Terragrunt Destroy
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.OCI_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.OCI_SECRET_KEY }}
+      - name: Terragrunt Destroy (OCI)
+        if: inputs.cloud == 'oci'
+        run: |
+          export AWS_ACCESS_KEY_ID="${{ secrets.OCI_ACCESS_KEY }}"
+          export AWS_SECRET_ACCESS_KEY="${{ secrets.OCI_SECRET_KEY }}"
+          terragrunt destroy -auto-approve
+      - name: Terragrunt Destroy (AWS, Azure, GCP)
+        if: inputs.cloud != 'oci'
         run: terragrunt destroy -auto-approve
