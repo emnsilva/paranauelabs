@@ -44,22 +44,31 @@ jobs:
     env:
       TG_TOOL: "terraform"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: true
     steps:
       - uses: actions/checkout@v4
+      
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.2
+
       - name: Setup Terragrunt
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
+
+      # --- OIDC AUTH ---
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
+
       - name: Azure Login
         if: inputs.cloud == 'azure'
         uses: azure/login@v2
@@ -67,18 +76,20 @@ jobs:
           client-id: ${{ secrets.ARM_CLIENT_ID }}
           tenant-id: ${{ secrets.ARM_TENANT_ID }}
           subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
       - name: Authenticate to Google Cloud
         if: inputs.cloud == 'gcp'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
       - name: Terragrunt Init
         run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Validate
         run: terragrunt validate
 
-  # TFSEC
+  # TFSEC (Análise Estática)
   tfsec:
     needs: [validate]
     if: ${{ github.event.inputs.action == 'deploy' }}
@@ -102,22 +113,30 @@ jobs:
     env:
       TG_TOOL: "terraform"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: true
     steps:
       - uses: actions/checkout@v4
+      
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.2
+
       - name: Setup Terragrunt
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
+
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
+
       - name: Azure Login
         if: inputs.cloud == 'azure'
         uses: azure/login@v2
@@ -125,6 +144,7 @@ jobs:
           client-id: ${{ secrets.ARM_CLIENT_ID }}
           tenant-id: ${{ secrets.ARM_TENANT_ID }}
           subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
       - name: Authenticate to Google Cloud
         if: inputs.cloud == 'gcp'
         uses: google-github-actions/auth@v2
@@ -135,7 +155,7 @@ jobs:
       - name: Terragrunt Init
         run: terragrunt init --backend-bootstrap --non-interactive
       
-      # ---- INÍCIO DA VALIDAÇÃO DE POLÍTICAS (OPA) ----
+      # ---- VALIDAÇÃO DE POLÍTICAS (OPA) ----
       - name: Install Conftest
         run: |
           wget -q -O /tmp/conftest.tar.gz https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz
@@ -151,7 +171,6 @@ jobs:
         working-directory: 01-iac-railways
         run: |
           conftest test --policy policies/ live/${{ github.event.inputs.cloud }}/tfplan.json
-      # ---- FIM DA VALIDAÇÃO DE POLÍTICAS (OPA) ----
 
   # Apply
   apply:
@@ -165,22 +184,30 @@ jobs:
     env:
       TG_TOOL: "terraform"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: true
     steps:
       - uses: actions/checkout@v4
+      
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.2
+
       - name: Setup Terragrunt
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
+
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
+
       - name: Azure Login
         if: inputs.cloud == 'azure'
         uses: azure/login@v2
@@ -188,12 +215,14 @@ jobs:
           client-id: ${{ secrets.ARM_CLIENT_ID }}
           tenant-id: ${{ secrets.ARM_TENANT_ID }}
           subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
       - name: Authenticate to Google Cloud
         if: inputs.cloud == 'gcp'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
       - name: Terragrunt Init
         run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Apply
@@ -210,22 +239,30 @@ jobs:
     env:
       TG_TOOL: "terraform"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: true
     steps:
       - uses: actions/checkout@v4
+      
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.2
+
       - name: Setup Terragrunt
         run: |
           wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
           chmod +x /usr/local/bin/terragrunt
+
       - name: Configure AWS Credentials
         if: inputs.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
+
       - name: Azure Login
         if: inputs.cloud == 'azure'
         uses: azure/login@v2
@@ -233,12 +270,14 @@ jobs:
           client-id: ${{ secrets.ARM_CLIENT_ID }}
           tenant-id: ${{ secrets.ARM_TENANT_ID }}
           subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
       - name: Authenticate to Google Cloud
         if: inputs.cloud == 'gcp'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
       - name: Terragrunt Init
         run: terragrunt init --backend-bootstrap --non-interactive
       - name: Terragrunt Destroy
