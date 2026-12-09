@@ -33,6 +33,7 @@ jobs:
         working-directory: 01-iac-railways/live/${{ github.event.inputs.cloud }}
     env:
       TG_TOOL: "terraform"
+      ENVIRONMENT: ${{ github.event.inputs.environment }} # <-- Adicionado aqui
       TF_INPUT: "false"
     steps:
       - uses: actions/checkout@v4
