@@ -5,6 +5,7 @@ resource "azurerm_resource_group" "rg_primary" {
   tags = {
     Project     = "paranauelabs"
     Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
   }
 }
 
@@ -13,6 +14,11 @@ resource "azurerm_virtual_network" "vnet_primary" {
   address_space       = ["10.2.0.0/16"]
   location            = azurerm_resource_group.rg_primary.location
   resource_group_name = azurerm_resource_group.rg_primary.name
+  tags = {
+    Project     = "paranauelabs"
+    Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
+  }
 }
 
 resource "azurerm_subnet" "public_primary" {
@@ -45,6 +51,12 @@ resource "azurerm_network_security_group" "nsg_compute_primary" {
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
+
+  tags = {
+    Project     = "paranauelabs"
+    Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
+  }
 }
 
 resource "azurerm_subnet_network_security_group_association" "private_primary" {
@@ -59,6 +71,7 @@ resource "azurerm_resource_group" "rg_secondary" {
   tags = {
     Project     = "paranauelabs"
     Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
   }
 }
 
@@ -67,4 +80,9 @@ resource "azurerm_virtual_network" "vnet_secondary" {
   address_space       = ["10.3.0.0/16"]
   location            = azurerm_resource_group.rg_secondary.location
   resource_group_name = azurerm_resource_group.rg_secondary.name
+  tags = {
+    Project     = "paranauelabs"
+    Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
+  }
 }

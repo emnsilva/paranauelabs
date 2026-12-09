@@ -11,6 +11,7 @@ resource "azurerm_storage_account" "primary" {
   tags = {
     Project     = "paranauelabs"
     Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
   }
 }
 

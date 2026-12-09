@@ -1,4 +1,4 @@
-# tfsec:ignore:google-storage-bucket-encryption-customer-key : CMEK gera custos. O GCS já criptografa por padrão com chaves do Google (FinOps).
+# tfsec:ignore:google-storage-bucket-encryption-customer-key : CMEK gera custos.
 resource "google_storage_bucket" "primary" {
   name                        = "paranauelabs-${var.environment}-${var.project_id}"
   location                    = var.gcp_region_primary
@@ -12,7 +12,8 @@ resource "google_storage_bucket" "primary" {
   }
 
   labels = {
-    environment = var.environment
     project     = "paranauelabs"
+    environment = var.environment
+    managedby   = "paranauê labs"
   }
 }

@@ -1,5 +1,3 @@
-# infra/aws/providers.tf
-
 provider "aws" {
   alias  = "primary"
   region = var.aws_region_primary
@@ -8,7 +6,7 @@ provider "aws" {
     tags = {
       Project     = "paranauelabs"
       Environment = var.environment
-      ManagedBy   = "IaC Railways"
+      ManagedBy   = "Paranauê Labs"
     }
   }
 }
@@ -21,7 +19,7 @@ provider "aws" {
     tags = {
       Project     = "paranauelabs"
       Environment = var.environment
-      ManagedBy   = "IaC Railways"
+      ManagedBy   = "Paranauê Labs"
     }
   }
 }

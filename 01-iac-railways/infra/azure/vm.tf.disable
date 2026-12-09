@@ -8,6 +8,12 @@ resource "azurerm_network_interface" "vm_nic" {
     subnet_id                     = azurerm_subnet.private_primary.id
     private_ip_address_allocation = "Dynamic"
   }
+  
+  tags = {
+    Project     = "paranauelabs"
+    Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
+  }
 }
 
 resource "azurerm_linux_virtual_machine" "compute" {
@@ -28,7 +34,7 @@ resource "azurerm_linux_virtual_machine" "compute" {
 
   admin_ssh_key {
     username   = "adminuser"
-    public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ..." # Substitua por uma chave válida ou variável
+    public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ..." # Substitua por uma chave real ou variável
   }
 
   os_disk {
@@ -48,6 +54,7 @@ resource "azurerm_linux_virtual_machine" "compute" {
     Schedule    = var.enable_auto_shutdown_compute ? "off-hours" : "always-on"
     Project     = "paranauelabs"
     Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
   }
 }
 
@@ -62,5 +69,11 @@ resource "azurerm_dev_test_global_vm_shutdown_schedule" "auto_shutdown" {
 
   notification_settings {
     enabled         = false
+  }
+
+  tags = {
+    Project     = "paranauelabs"
+    Environment = var.environment
+    ManagedBy   = "Paranauê Labs"
   }
 }
