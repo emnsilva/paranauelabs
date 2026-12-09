@@ -2,11 +2,6 @@ resource "google_compute_network" "vpc_primary" {
   name                    = "vpc-primary-${var.environment}"
   auto_create_subnetworks = false
   project                 = var.project_id
-  labels = {
-    project     = "paranauelabs"
-    environment = var.environment
-    managedby   = "paranauê labs"
-  }
 }
 
 # tfsec:ignore:google-compute-enable-vpc-flow-logs : Flow Logs geram custos.
@@ -16,6 +11,7 @@ resource "google_compute_subnetwork" "public_primary" {
   region        = var.gcp_region_primary
   network       = google_compute_network.vpc_primary.id
   project       = var.project_id
+  
   labels = {
     project     = "paranauelabs"
     environment = var.environment
@@ -46,5 +42,6 @@ resource "google_compute_firewall" "deny_all" {
   deny {
     protocol = "all"
   }
+
   source_ranges = ["0.0.0.0/0"]
 }
