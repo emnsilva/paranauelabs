@@ -45,7 +45,7 @@ remote_state {
       bucket   = "paranauelabs-terragrunt-state-gcp"
       prefix   = local.state_key
       location = "southamerica-east1"
-      project  = get_env("TF_VAR_project_id")
+      project  = get_env("TF_VAR_project_id", "") # <-- Adicionado o fallback ""
     } : {},
 
     # --- OCI (S3 Compatível) ---
@@ -53,11 +53,10 @@ remote_state {
       bucket   = "paranauelabs-terragrunt-state-oci"
       key      = local.state_key
       region   = "sa-saopaulo-1"
-      
-      endpoint   = format("https://%s.compat.objectstorage.sa-saopaulo-1.oraclecloud.com", get_env("OCI_NAMESPACE"))
-      
-      access_key = get_env("AWS_ACCESS_KEY_ID")
-      secret_key = get_env("AWS_SECRET_ACCESS_KEY")
+      encrypt  = true
+      endpoint   = format("https://%s.compat.objectstorage.sa-saopaulo-1.oraclecloud.com", get_env("OCI_NAMESPACE", "")) # <-- Fallback ""
+      access_key = get_env("AWS_ACCESS_KEY_ID", "") # <-- Fallback ""
+      secret_key = get_env("AWS_SECRET_ACCESS_KEY", "") # <-- Fallback ""
       
       force_path_style            = true
       skip_credentials_validation = true
@@ -66,7 +65,6 @@ remote_state {
       skip_metadata_api_check     = true
       skip_s3_checksum            = true
       
-      # Skips para evitar que o Terragrunt tente aplicar configurações AWS no OCI
       skip_bucket_versioning             = true
       skip_bucket_ssencryption           = true
       skip_bucket_enforced_tls           = true
