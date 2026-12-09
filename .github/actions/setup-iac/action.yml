@@ -1,0 +1,69 @@
+name: 'Setup IaC'
+description: 'Instala Terraform, Terragrunt e configura OIDC'
+inputs:
+  cloud:
+    description: 'Cloud alvo'
+    required: true
+  terraform_version:
+    description: 'Versão do Terraform'
+    required: false
+    default: '1.17.2'
+  tofu_version:
+    description: 'Versão do OpenTofu'
+    required: false
+  tool:
+    description: 'terraform ou opentofu'
+    required: false
+    default: 'terraform'
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Tool
+      uses: hashicorp/setup-terraform@v3
+      if: inputs.tool == 'terraform'
+      with:
+        terraform_version: ${{ inputs.terraform_version }}
+
+    - name: Setup OpenTofu
+      uses: opentofu/setup-opentofu@v1
+      if: inputs.tool == 'opentofu'
+      with:
+        tofu_version: ${{ inputs.tofu_version }}
+
+    - name: Setup Terragrunt
+      shell: bash
+      run: |
+        wget -q -O /usr/local/bin/terragrunt https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
+        chmod +x /usr/local/bin/terragrunt
+
+    - name: Setup OCI Credentials (File + Env)
+      if: inputs.cloud == 'oci'
+      shell: bash
+      run: |
+        echo "${{ env.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
+        chmod 600 /home/runner/oci_key.pem
+        echo "AWS_ACCESS_KEY_ID=${{ env.OCI_ACCESS_KEY }}" >> $GITHUB_ENV
+        echo "AWS_SECRET_ACCESS_KEY=${{ env.OCI_SECRET_KEY }}" >> $GITHUB_ENV
+
+    - name: Configure AWS Credentials
+      if: inputs.cloud == 'aws'
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ env.AWS_ROLE_ARN }}
+        aws-region: sa-east-1
+
+    - name: Azure Login
+      if: inputs.cloud == 'azure'
+      uses: azure/login@v2
+      with:
+        client-id: ${{ env.ARM_CLIENT_ID }}
+        tenant-id: ${{ env.ARM_TENANT_ID }}
+        subscription-id: ${{ env.ARM_SUBSCRIPTION_ID }}
+
+    - name: Authenticate to Google Cloud
+      if: inputs.cloud == 'gcp'
+      uses: google-github-actions/auth@v2
+      with:
+        workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+        service_account: ${{ env.GCP_SERVICE_ACCOUNT }}
