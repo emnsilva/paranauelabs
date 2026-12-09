@@ -38,7 +38,7 @@ runs:
         chmod +x /usr/local/bin/terragrunt
 
     - name: Setup OCI Credentials (File + Env)
-      if: inputs.cloud == 'oci'
+      if: inputs.cloud == 'oci' && env.OCI_PRIVATE_KEY_B64 != ''
       shell: bash
       run: |
         echo "${{ env.OCI_PRIVATE_KEY_B64 }}" | base64 -d > /home/runner/oci_key.pem
@@ -47,14 +47,14 @@ runs:
         echo "AWS_SECRET_ACCESS_KEY=${{ env.OCI_SECRET_KEY }}" >> $GITHUB_ENV
 
     - name: Configure AWS Credentials
-      if: inputs.cloud == 'aws'
+      if: inputs.cloud == 'aws' && env.AWS_ROLE_ARN != ''
       uses: aws-actions/configure-aws-credentials@v4
       with:
         role-to-assume: ${{ env.AWS_ROLE_ARN }}
         aws-region: sa-east-1
 
     - name: Azure Login
-      if: inputs.cloud == 'azure'
+      if: inputs.cloud == 'azure' && env.ARM_CLIENT_ID != ''
       uses: azure/login@v2
       with:
         client-id: ${{ env.ARM_CLIENT_ID }}
@@ -62,7 +62,7 @@ runs:
         subscription-id: ${{ env.ARM_SUBSCRIPTION_ID }}
 
     - name: Authenticate to Google Cloud
-      if: inputs.cloud == 'gcp'
+      if: inputs.cloud == 'gcp' && env.GCP_WIF_PROVIDER != ''
       uses: google-github-actions/auth@v2
       with:
         workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}

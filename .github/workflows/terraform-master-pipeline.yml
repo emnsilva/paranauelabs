@@ -105,7 +105,7 @@ jobs:
         working-directory: 01-iac-railways
         run: conftest test --policy policies/ live/${{ github.event.inputs.cloud }}/tfplan.json
 
-  # Apply (Similar ao Plan, mas roda apply)
+  # Apply
   apply:
     needs: plan
     if: ${{ github.event.inputs.action == 'deploy' }}
@@ -115,7 +115,6 @@ jobs:
       run:
         working-directory: 01-iac-railways/live/${{ github.event.inputs.cloud }}
     env:
-      # (Mesmas variáveis do plan)
       TG_TOOL: "terraform"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
       TF_INPUT: "false"
@@ -148,7 +147,7 @@ jobs:
           terragrunt init --backend-bootstrap --non-interactive || terragrunt init --non-interactive
           terragrunt apply -auto-approve
 
-  # Destroy (Similar ao Apply, mas roda destroy)
+  # Destroy
   destroy:
     if: ${{ github.event.inputs.action == 'destroy' }}
     runs-on: ubuntu-latest
@@ -157,7 +156,6 @@ jobs:
       run:
         working-directory: 01-iac-railways/live/${{ github.event.inputs.cloud }}
     env:
-      # (Mesmas variáveis do plan)
       TG_TOOL: "terraform"
       ENVIRONMENT: ${{ github.event.inputs.environment }}
       TF_INPUT: "false"
