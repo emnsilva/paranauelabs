@@ -34,7 +34,7 @@ jobs:
     env:
       TG_TOOL: "opentofu"
       TG_TF_PATH: "tofu"
-      ENVIRONMENT: ${{ github.event.inputs.environment }} # <-- Adicionado aqui
+      ENVIRONMENT: ${{ github.event.inputs.environment }}
       TF_INPUT: "false"
     steps:
       - uses: actions/checkout@v4

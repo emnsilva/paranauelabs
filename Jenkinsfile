@@ -1,10 +1,11 @@
 // Arquivo: paranauelabs/Jenkinsfile
-// Roteador raiz do Monorepo. 
-// Em um cenário real com o plugin "Multibranch Pipeline", este arquivo 
+// Roteador raiz do repositório.
+// Em um cenário real com o plugin "Multibranch Pipeline", este arquivo
 // acionaria o Jenkinsfile interno do laboratório com base na pasta alterada.
 
 pipeline {
     agent any
+
     stages {
         stage('Detect Lab') {
             steps {

@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kid": "oidc-azure",
+      "alg": "RS256",
+      "use": "sig",
+      "kty": "RSA",
+      "n": "qEj7PtXneExGNT2iy21yGngO-CjW-AuGIi5Wyi_3JUw8CDAMZ_FiQx6GTmNvtAodEn93JoemcS_O-U7obtJ74N8UwRAiOxbrCojWecDJSJ2n6V9ADf64BCrQTo7nv-9O6IemKN2cKtUiB0FVxUs9Zccnxoyrb1vVteU4mG8db3Of0lKQG2Bt7f8vHKJGVrmAQKEubNGR9ELXhZMc3mR-PBmcJ9mxEiO3U8baRKGj_5B0YEah5aJz3_NfZvq7t8olI92VQv8PRmGvFlVvWmLd8iwdveCOLPK-1ZpjtE7SbdzII5ZRCQ8bIMKfBMCQ0rZSRvEZBt1BbsHs2SS0HFb-HQ",
+      "e": "AQAB"
+    }
+  ]
+}
