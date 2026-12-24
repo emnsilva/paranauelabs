@@ -39,11 +39,18 @@ withCredentials(creds) {
     } else if (cloud == 'gcp') {
         sh '''
             set -e
-            CLEAN=${GCP_WIF_PROVIDER#//iam.googleapis.com/}
+            CLEAN=$(printf '%s' "$GCP_WIF_PROVIDER" | tr -d '[:space:]')
+            CLEAN=${CLEAN#https://iam.googleapis.com/}
+            CLEAN=${CLEAN#http://iam.googleapis.com/}
+            CLEAN=${CLEAN#//iam.googleapis.com/}
+            CLEAN=${CLEAN#iam.googleapis.com/}
+            CLEAN=${CLEAN#/}
+            SA=$(printf '%s' "$GCP_SERVICE_ACCOUNT" | tr -d '[:space:]')
+
             jq -n \
               --arg aud "//iam.googleapis.com/$CLEAN" \
               --arg tf "$OIDC_TOKEN_FILE" \
-              --arg sa "$GCP_SERVICE_ACCOUNT" \
+              --arg sa "$SA" \
               '{type:"external_account",audience:$aud,subject_token_type:"urn:ietf:params:oauth:token-type:jwt",token_url:"https://sts.googleapis.com/v1/token",credential_source:{file:$tf},service_account_impersonation_url:("https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/"+$sa+":generateAccessToken")}' \
               > "$WORKSPACE/gcp-credential.json"
         '''
