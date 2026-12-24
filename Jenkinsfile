@@ -1,17 +1,16 @@
 // Arquivo: paranauelabs/Jenkinsfile
 // Roteador raiz do repositório.
 
-pipeline {
-    agent none
+properties([
+    parameters([
+        choice(name: 'TOOL', choices: ['terraform', 'opentofu'], description: 'Qual ferramenta de IaC?'),
+        choice(name: 'CLOUD', choices: ['aws', 'azure', 'gcp'], description: 'Qual cloud?'),
+        choice(name: 'ENVIRONMENT', choices: ['dev', 'staging', 'prod'], description: 'Qual ambiente?'),
+        choice(name: 'ACTION', choices: ['deploy', 'destroy', 'drift'], description: 'Qual ação?')
+    ])
+])
 
-    stages {
-        stage('Detect Lab') {
-            steps {
-                script {
-                    echo "Acionando pipeline do laboratório 01-iac-railways..."
-                    build job: 'iac-railways-lab', wait: true
-                }
-            }
-        }
-    }
+node {
+    echo "Acionando pipeline do laboratório 01-iac-railways..."
+    load '01-iac-railways/jenkins/Jenkinsfile'
 }
