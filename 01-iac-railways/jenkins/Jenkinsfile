@@ -62,7 +62,7 @@ withCredentials(creds) {
             dir(env.WORKSPACE_DIR) {
                 sh 'terragrunt init'
                 sh 'terragrunt plan -out=tfplan'
-                sh '$TG_TF_PATH show -json tfplan > tfplan.json'
+                sh 'terragrunt show -json tfplan > tfplan.json'
                 sh 'conftest test --policy ../../policies tfplan.json'
             }
         }
