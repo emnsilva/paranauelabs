@@ -11,6 +11,7 @@ properties([
 ])
 
 node {
+    checkout scm
     echo "Acionando pipeline do laboratório 01-iac-railways..."
     load '01-iac-railways/jenkins/Jenkinsfile'
 }
