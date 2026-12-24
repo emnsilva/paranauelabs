@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kid": "oidc-gcp",
+      "alg": "RS256",
+      "use": "sig",
+      "kty": "RSA",
+      "n": "sqChQmGyFeisbTSrSSLn0FM8yMfzB-Ye5YZGJIq9RC0EtIo5b4MMfXOAkCHDV5xj77-joH2GuHJLxPcz7fV8_LaiJhY-6jKA0oXt6pSJMnXcw0n-nDPp0rSWCPik-istpw_1LANqhJAyckbO_flOiJbmbHAxh-qGkFXkT-IiTKqVrPPRDijH-naQq7STzVDdJsGoL9dKdDLMOpGnvkITWS6LZnViOq9SS6pSfflmkMma7dXmilM43bIbY1utpc7CfsLncm0nThu7X-Q4mQ6GdEBXWcHMJh-Y-BC6qhLGg2zC4ZFgjCLK0H63XT_BQBoOa4_nYztF6IboH_YkhZowMw",
+      "e": "AQAB"
+    }
+  ]
+}
