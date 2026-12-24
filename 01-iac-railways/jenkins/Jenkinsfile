@@ -50,10 +50,14 @@ withCredentials(creds) {
         env.GOOGLE_APPLICATION_CREDENTIALS = "${env.WORKSPACE}/gcp-credential.json"
     }
 
+    dir(env.WORKSPACE_DIR) {
+        sh 'rm -rf .terragrunt-cache'
+    }
+
     if (action == 'deploy') {
         stage('Validate & SAST') {
             dir(env.WORKSPACE_DIR) {
-                sh 'terragrunt init -backend=false'
+                sh 'terragrunt init -backend=false -reconfigure'
                 sh 'terragrunt validate'
                 sh 'tfsec .'
             }
