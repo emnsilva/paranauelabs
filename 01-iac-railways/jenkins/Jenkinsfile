@@ -60,7 +60,7 @@ withCredentials(creds) {
         }
         stage('Plan') {
             dir(env.WORKSPACE_DIR) {
-                sh 'terragrunt init'
+                sh 'terragrunt init -reconfigure'
                 sh 'terragrunt plan -out=tfplan'
                 sh 'terragrunt show -json tfplan > tfplan.json'
                 sh 'conftest test --policy ../../policies tfplan.json'
@@ -75,6 +75,7 @@ withCredentials(creds) {
     } else if (action == 'drift') {
         stage('Drift') {
             dir(env.WORKSPACE_DIR) {
+                sh 'terragrunt init -reconfigure'
                 sh '''
                     set +e
                     OUTPUT=$(terragrunt plan -detailed-exitcode -refresh-only 2>&1)
@@ -97,7 +98,7 @@ withCredentials(creds) {
     } else if (action == 'destroy') {
         stage('Destroy') {
             dir(env.WORKSPACE_DIR) {
-                sh 'terragrunt init'
+                sh 'terragrunt init -reconfigure'
                 sh 'terragrunt destroy -auto-approve'
             }
         }
