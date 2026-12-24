@@ -32,24 +32,17 @@ if (cloud == 'aws') {
 }
 
 withCredentials(creds) {
-    if (cloud == 'aws' || cloud == 'gcp') {
-        sh 'cp "$OIDC_TOKEN_FILE" "$WORKSPACE/.oidc-token" && chmod 600 "$WORKSPACE/.oidc-token"'
-    } else if (cloud == 'azure') {
-        sh 'printf "%s" "$ARM_OIDC_TOKEN" > "$WORKSPACE/.oidc-token" && chmod 600 "$WORKSPACE/.oidc-token"'
-    }
-
     if (cloud == 'aws') {
-        env.AWS_WEB_IDENTITY_TOKEN_FILE = "${env.WORKSPACE}/.oidc-token"
+        env.AWS_WEB_IDENTITY_TOKEN_FILE = env.OIDC_TOKEN_FILE
     } else if (cloud == 'azure') {
         env.ARM_USE_OIDC = 'true'
-        env.ARM_OIDC_TOKEN_FILE_PATH = "${env.WORKSPACE}/.oidc-token"
     } else if (cloud == 'gcp') {
         sh '''
             set -e
             CLEAN=${GCP_WIF_PROVIDER#//iam.googleapis.com/}
             jq -n \
               --arg aud "//iam.googleapis.com/$CLEAN" \
-              --arg tf "$WORKSPACE/.oidc-token" \
+              --arg tf "$OIDC_TOKEN_FILE" \
               --arg sa "$GCP_SERVICE_ACCOUNT" \
               '{type:"external_account",audience:$aud,subject_token_type:"urn:ietf:params:oauth:token-type:jwt",token_url:"https://sts.googleapis.com/v1/token",credential_source:{file:$tf},service_account_impersonation_url:("https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/"+$sa+":generateAccessToken")}' \
               > "$WORKSPACE/gcp-credential.json"
