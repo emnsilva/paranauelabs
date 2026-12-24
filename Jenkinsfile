@@ -13,7 +13,7 @@ pipeline {
                     // Para simplificar o laboratório, apontamos diretamente para o lab 01.
                     // Em produção, usar-se-ia um plugin de comparação de commits.
                     echo "Acionando pipeline do laboratório 01-iac-railways..."
-                    build job: 'paranauelabs-iac', wait: true
+                    build job: 'iac-railways-pipeline', wait: true
                 }
             }
         }
