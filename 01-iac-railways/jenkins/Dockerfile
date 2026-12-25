@@ -11,7 +11,7 @@ RUN curl -fsSL https://releases.hashicorp.com/terraform/1.13.0/terraform_1.13.0_
     unzip tf.zip && mv terraform /usr/local/bin/ && rm tf.zip
 
 # Instalar OpenTofu
-RUN curl -fsSL https://github.com/opentofu/opentofu/releases/download/v1.8.1/tofu_1.13.0_linux_amd64.zip -o tofu.zip && \
+RUN curl -fsSL https://github.com/opentofu/opentofu/releases/download/v1.13.0/tofu_1.13.0_linux_amd64.zip -o tofu.zip && \
     unzip tofu.zip && mv tofu /usr/local/bin/ && rm tofu.zip
 
 # Instalar Terragrunt
