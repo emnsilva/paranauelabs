@@ -13,8 +13,8 @@
                 },
                 "StringLike": {
                     "token.actions.githubusercontent.com:sub": [
-                        "repo:REPO_OWNER/REPO_NAME:environment:dev",        # Substitua REPO_OWNER e REPO_NAME pelos valores corretos e environment pelo ambiente desejado
-                        "repo:REPO_OWNER@*/REPO_NAME@*:environment:dev"     # Substitua REPO_OWNER e REPO_NAME pelos valores corretos e environment pelo ambiente desejado
+                        "repo:REPO_OWNER/REPO_NAME:environment:dev",
+                        "repo:REPO_OWNER@*/REPO_NAME@*:environment:dev"
                     ]
                 }
             }
